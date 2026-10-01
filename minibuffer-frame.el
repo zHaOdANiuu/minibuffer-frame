@@ -64,7 +64,7 @@
   "Create and center the minibuffer child frame."
   (setq minibuffer-frame--frame
         (make-frame
-         `((parent-frame . ,(selected-frame))
+         `((parent-frame . ,(selected-frame)) (fullscreen . nil)
            (undecorated . t) (z-group . above) (minibuffer . only)
            (width . ,minibuffer-frame-width) (height . 1)
            (left-fringe . 15) (right-fringe . 0) (child-frame-border-width . 2)
@@ -121,7 +121,6 @@
   "Restore focus to the child frame after focus changes."
   (when (and (not minibuffer-frame--skip-focus)
              (active-minibuffer-window)
-             (> (minibuffer-depth) 0)
              (frame-live-p minibuffer-frame--frame))
     (select-frame-set-input-focus minibuffer-frame--frame)))
 
