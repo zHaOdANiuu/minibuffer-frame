@@ -100,18 +100,19 @@
 
 (defun minibuffer-frame--icomplete-exhibit ()
   "Resize the child frame to fit icomplete completions."
-  (set-frame-height
-   minibuffer-frame--frame
-   (min
-    (+ (1+ (length icomplete--scrolled-past))
-       (if icomplete-vertical-mode
-           (safe-length completion-all-sorted-completions)
-         0)
-       ;; Calculate input line breaks
-       (floor (+ (minibuffer-prompt-width)
-                 (string-width (minibuffer-contents-no-properties)))
-              (frame-width minibuffer-frame--frame)))
-    (or completions-max-height 10))))
+  (when (frame-live-p minibuffer-frame--frame)
+    (let ((lines (min
+                  (+ (1+ (length icomplete--scrolled-past))
+                     (if icomplete-vertical-mode
+                         (safe-length completion-all-sorted-completions)
+                       0)
+                     ;; Calculate input line breaks
+                     (floor (+ (minibuffer-prompt-width)
+                               (string-width (minibuffer-contents-no-properties)))
+                            (frame-width minibuffer-frame--frame)))
+                  (or completions-max-height 10))))
+      (unless (= lines (frame-height minibuffer-frame--frame))
+        (set-frame-height minibuffer-frame--frame lines)))))
 
 (defun minibuffer-frame--max-mini-window-lines (_orig-fn &optional _frame)
   "Return `completions-max-height' for `max-mini-window-lines'."
